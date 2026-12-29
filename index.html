@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#201829">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<title>Partnerz · Two-player puzzle adventure</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main id="app">
+<canvas id="game" tabindex="0" aria-label="Partnerz 3D game"></canvas>
+<div id="cover"></div>
+<div id="shade"></div>
+<div id="toolbar">
+<button id="pause" class="square" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+<button id="fullscreen" class="square" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M4 14v6h6M14 20h6v-6"/></svg></button>
+</div>
+<section id="panel" aria-label="Game menu">
+<div class="brand"><img src="mark.svg" alt=""><h1>PARTNER<span>Z</span></h1></div>
+<div id="loading" class="screen">
+<h2>Opening the Foundry</h2>
+<progress max="1" value="0"></progress>
+<p id="loadtext" role="status">Starting the game…</p>
+<button id="reload" hidden>Try again</button>
+</div>
+<div id="menu" class="screen" hidden>
+<div class="tabs"><button id="campaign" aria-pressed="true">Campaign</button><button aria-pressed="false" id="bonus">Bonus rooms</button></div>
+<div id="selector">
+<button class="square" aria-label="Previous room" id="previous"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<div><small id="number">LEVEL 0 · TUTORIAL</small><strong id="title">The Foundry</strong></div>
+<button class="square" aria-label="Next room" id="next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<button class="gold" id="host"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="M2 20v-2a6 5 0 0 1 12 0v2m5-12v8m-4-4h8"/></svg>Host a room</button>
+<button id="join"><svg viewBox="0 0 24 24"><path d="M11 4h9v16h-9m-8-8h12m-5-5 5 5-5 5"/></svg>Join with code</button>
+<button id="split"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>Split screen</button>
+<p id="error" role="alert" hidden></p>
+</div>
+<div id="lobby" class="screen" hidden>
+<small id="seat">PLAYER 1 · BLUE</small>
+<h2 id="roomTitle">Your room code</h2>
+<form id="connect">
+<input id="code" inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="ABCD1234" maxlength="12" required aria-label="Room code">
+<button type="submit" class="gold" id="submit">Connect</button>
+</form>
+<button id="copy" class="gold">Copy code</button>
+<p role="status" id="status"></p>
+<button id="start" class="gold" hidden>Start together</button>
+<button class="plain" id="cancel">Back to menu</button>
+</div>
+<div id="overlay" class="screen" hidden>
+<h2 id="headline"></h2>
+<p id="summary"></p>
+<button id="resume" class="gold">Resume</button>
+<button id="restart">Restart level</button>
+<button id="leave">Leave room</button>
+</div>
+</section>
+<button id="preview" class="floating" hidden><svg viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview room</span></button>
+<div id="touch" hidden>
+<div id="look"></div>
+<div id="stick" aria-label="Movement joystick"><div id="knob"></div></div>
+<button id="sprint">Run</button>
+<button id="jump">Jump</button>
+<button id="use">Use</button>
+</div>
+<div id="orient" hidden><img src="mark.svg" alt=""><h2>Turn your phone sideways</h2><p>Play in landscape to see the whole room.</p></div>
+</main>
+<script src="match.js"></script>
+<script src="room.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
