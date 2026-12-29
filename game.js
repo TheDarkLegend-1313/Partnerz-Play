@@ -50,7 +50,20 @@
       code.readOnly=true;
     },
     play: host => launch(host?"host":"guest"),
-    data(message) {
+    data(message,frame,fast) {
+      if(stats)stats.arrival(frame,fast);
+      // Only the final full state in a burst can be drawn. Keep one-shot
+      // sounds, and never collapse input edges, local actions or round changes.
+      const i=commands.length-1;
+      if(frame.controller && commands[i]?.startsWith("{")){
+        const prior=JSON.parse(commands[i]);
+        if(prior.controller && prior.round===frame.round && prior.stage===frame.stage &&
+            prior.paused===frame.paused && prior.won===frame.won){
+          frame.sounds|=prior.sounds;
+          commands[i]=JSON.stringify(frame);
+          return;
+        }
+      }
       if (commands.length>100) {
         commands.length=0;
         error="The game fell behind. Try a new room.";
@@ -200,8 +213,41 @@
     $("sprint").hidden=level===9;
     $("jump").hidden=$("use").hidden=level===8;
   }
+  // Optional local measurements for comparing the peer's send cadence
+  // with the timing of arrivals. Device clocks need not be synchronized.
+  function diagnostics(){
+    const line=document.createElement("output");
+    line.id="netStats";
+    line.hidden=true;
+    app.appendChild(line);
+    let ticks=0, count=0, quick=0, last=0, stamp=0, worst=0, source=0, then=performance.now();
+    setInterval(()=>{
+      const now=performance.now(), seconds=(now-then)/1000;
+      line.hidden=scene!=="play" || !last;
+      const gap=last?Math.max(worst,now-last):0;
+      line.textContent=Math.round(ticks/seconds)+" FPS · "+Math.round(count/seconds)+
+        " updates/s · "+(quick?"Fast":"Reliable")+"\nMax gap · sent "+source+" ms · received "+Math.round(gap)+" ms";
+      then=now;
+      ticks=count=quick=worst=source=0;
+    },1500);
+    return {
+      tick(){ticks++;},
+      arrival(frame,fast){
+        const t=performance.now();
+        if(last)worst=Math.max(worst,t-last);
+        if(stamp && frame.stamp)source=Math.max(source,frame.stamp-stamp);
+        stamp=frame.stamp;
+        last=t;
+        count++;
+        if(fast)quick++;
+      },
+      clear(){last=stamp=worst=source=ticks=count=quick=0;line.hidden=true;}
+    };
+  }
+  const stats=new URLSearchParams(location.search).get("net")==="1"?diagnostics():null;
   window.partnerz = {
-    mobile, show:report, send:room.send, poll:()=>commands.shift(),
+    mobile, show:report, send:room.send,
+    poll(){const entry=commands.shift();if(!entry)stats?.tick();return entry;},
     read(i) {
       const value=axes[i];
       if(i===2) axes[i]&=12;
@@ -210,6 +256,7 @@
     },
     close(reason) {
       room.clear();
+      stats?.clear();
       commands.length=0;
       if (reason) error=reason;
       clearInput();
@@ -299,12 +346,13 @@
     $("reload").hidden=false;
   }
   const script=document.createElement("script");
-  script.src="Build/Web.loader.js";
+  const version="?v=1.1";
+  script.src="Build/Web.loader.js"+version;
   script.onerror=()=>fail("The game files could not load. Please check your connection.");
   script.onload=()=>{
     const build="Build/Web.";
     createUnityInstance(canvas,{
-      dataUrl:build+"data.unityweb",frameworkUrl:build+"framework.js.unityweb",codeUrl:build+"wasm.unityweb",
+      dataUrl:build+"data.unityweb"+version,frameworkUrl:build+"framework.js.unityweb"+version,codeUrl:build+"wasm.unityweb"+version,
       streamingAssetsUrl:"StreamingAssets",companyName:"Partnerz",productName:"Partnerz",productVersion:"1.0",
       devicePixelRatio: Math.min(devicePixelRatio,mobile?1.25:1.5),
       showBanner:(msg,type)=>{if(type==="error")fail("The game needs WebGL 2 and an up-to-date browser.");console.warn(msg);}
